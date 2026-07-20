@@ -1,0 +1,37 @@
+{
+	"schemaVersion": 1,
+	"id": "screen_friend",
+	"version": "${version}",
+	"name": "Screen Friend",
+	"description": "A tiny creature that lives on your screen, walks over your HUD and causes configurable mischief: it drags your health bar around, steals items from your inventory and throws them off-screen, and runs off with your hotbar.",
+	"authors": [
+		"SarusM"
+	],
+	"contact": {},
+	"license": "ARR",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"dev.screenfriend.ScreenFriendClient"
+		],
+		"modmenu": [
+			"dev.screenfriend.config.ModMenuEntry"
+		]
+	},
+	"mixins": [
+		{
+			"config": "screen_friend.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"cloth-config": "*",
+		"modmenu": "*"
+	}
+}

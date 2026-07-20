@@ -1,0 +1,115 @@
+plugins {
+	// The -remap variant of Loom: 1.21.11 is still an obfuscated Minecraft
+	// version (the plain 'net.fabricmc.fabric-loom' id is for 26.1+ only).
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+repositories {
+	maven {
+		name = 'Shedaniel' // Cloth Config
+		url = 'https://maven.shedaniel.me/'
+	}
+	maven {
+		name = 'Terraformers' // ModMenu
+		url = 'https://maven.terraformersmc.com/releases/'
+	}
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"screen_friend" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+// Automated in-game client tests (world creation, input, screenshots).
+// Run with: gradlew runClientGameTest
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'screen_friend_gametest'
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+		clearRunDirectory = true
+		username = 'FriendTester'
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	// Mojang official mappings (see README). 1.21.11 is the last obfuscated
+	// Minecraft version; Yarn/intermediary end here, so mojmap is the way.
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Optional dependencies: config screen. The mod runs without them.
+	modCompileOnly "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
+	modCompileOnly "com.terraformersmc:modmenu:${project.mod_menu_version}"
+	// Have them present in the dev client so the config screen is testable:
+	modLocalRuntime "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
+	modLocalRuntime "com.terraformersmc:modmenu:${project.mod_menu_version}"
+
+	// [EMF]/[ETF] from a local manual-test instance, when one is configured:
+	// point `screenfriend.instanceDir` — set in ~/.gradle/gradle.properties,
+	// which lives OUTSIDE the repo so no machine-specific path is committed —
+	// at the instance root. The compat bridges' real code paths then execute
+	// in runClient/runClientGameTest, and the gametest's pack-sit section
+	// stages that instance's resource packs (see the system property below).
+	// Without the property the build is unchanged and that section self-skips.
+	def instanceDir = findProperty('screenfriend.instanceDir')
+	if (instanceDir) {
+		def mods = file("${instanceDir}/mods")
+		def compatJars = !mods.exists() ? null : mods.listFiles({ File f ->
+			f.name.startsWith('entity_model_features')
+					|| f.name.startsWith('entity_texture_features')
+		} as FileFilter)
+		compatJars?.sort()?.each { modLocalRuntime files(it) }
+	}
+}
+
+// Hand the gametest that same instance's resourcepacks folder for its
+// pack-sit section — again via the out-of-repo property, never a source path.
+tasks.withType(JavaExec).configureEach {
+	def instanceDir = findProperty('screenfriend.instanceDir')
+	if (instanceDir && it.name == 'runClientGameTest') {
+		it.systemProperty('screenfriend.instancePacks', "${instanceDir}/resourcepacks")
+	}
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+	def projectName = project.name
+	inputs.property "projectName", projectName
+
+	from("LICENSE") {
+		rename { "${it}_$projectName" }
+	}
+}

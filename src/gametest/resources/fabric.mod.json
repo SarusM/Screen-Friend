@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "screen_friend_gametest",
+	"version": "1.0.0",
+	"name": "Screen Friend Game Tests",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"dev.screenfriend.gametest.ScreenFriendGameTest"
+		]
+	},
+	"depends": {
+		"screen_friend": "*"
+	}
+}
