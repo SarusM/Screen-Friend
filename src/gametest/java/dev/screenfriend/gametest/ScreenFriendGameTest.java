@@ -1251,6 +1251,32 @@ public class ScreenFriendGameTest implements FabricClientGameTest {
 				config.mobs.add(new dev.screenfriend.config.MobSpec());
 				FriendManager.syncWithConfig();
 			});
+
+			// --- 27. The G-toggle must survive a world switch. Dismiss through
+			// the real keybind here; the rejoin half runs in a second world
+			// below, because JOIN is where the bug lived: it re-summons from
+			// config.enabled, which a runtime-only dismissal never touched.
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_G);
+			ctx.waitTicks(5);
+			assertThat(ctx.computeOnClient(minecraft ->
+							!FriendManager.isActive() && !ConfigIO.get().enabled),
+					"the keybind dismissal must persist enabled=false");
+		}
+
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			world.getClientWorld().waitForChunksRender();
+			ctx.waitTicks(20);
+			assertThat(ctx.computeOnClient(minecraft -> !FriendManager.isActive()),
+					"a friend dismissed by keybind must stay dismissed after a world switch");
+			ctx.takeScreenshot("57_dismissed_after_rejoin");
+			// The same key brings it back — proving the quiet HUD above is the
+			// toggle holding, not a summon that broke between worlds.
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_G);
+			ctx.waitTicks(5);
+			assertThat(ctx.computeOnClient(minecraft ->
+							FriendManager.isActive() && ConfigIO.get().enabled),
+					"the keybind must summon again and persist enabled=true");
+			ctx.takeScreenshot("58_resummoned_after_rejoin");
 		}
 	}
 

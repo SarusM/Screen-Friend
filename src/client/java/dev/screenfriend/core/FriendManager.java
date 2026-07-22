@@ -2,6 +2,7 @@ package dev.screenfriend.core;
 
 import dev.screenfriend.ScreenFriendClient;
 import dev.screenfriend.config.ConfigIO;
+import dev.screenfriend.config.FriendConfig;
 import dev.screenfriend.config.MobSpec;
 import dev.screenfriend.core.behavior.Behavior;
 import dev.screenfriend.core.behavior.IdleBehavior;
@@ -67,10 +68,19 @@ public final class FriendManager {
 	}
 
 	public static void toggle() {
-		if (isActive()) {
-			dismiss();
-		} else {
+		boolean nowActive = !isActive();
+		if (nowActive) {
 			summon();
+		} else {
+			dismiss();
+		}
+		// Persist the choice: the JOIN hook re-summons from config.enabled, so
+		// a dismissal that stays runtime-only would come back on the next
+		// world or server switch.
+		FriendConfig config = ConfigIO.get();
+		if (config.enabled != nowActive) {
+			config.enabled = nowActive;
+			ConfigIO.save(config);
 		}
 	}
 

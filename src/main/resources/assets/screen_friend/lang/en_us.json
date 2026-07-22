@@ -20,7 +20,7 @@
 	"config.screen_friend.title": "Screen Friend",
 	"config.screen_friend.general": "General",
 	"config.screen_friend.enabled": "Enabled",
-	"config.screen_friend.enabled.tooltip": "Master toggle. The keybind (default G) summons/dismisses at runtime.",
+	"config.screen_friend.enabled.tooltip": "Master toggle. The keybind (default G) flips it too, and the choice sticks across worlds and servers.",
 	"config.screen_friend.mobModel": "Mob Model",
 	"config.screen_friend.mobModel.tooltip": "Registry id of any living mob, e.g. minecraft:allay, minecraft:goat or a modded id.",
 	"config.screen_friend.variant": "Variant",
